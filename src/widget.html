@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+<title>Lịch Vạn Niên — Widget</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1c1c2e;
+    --muted: #6b6b84;
+    --accent: #6d5bd0;
+    --accent-2: #2fb6a3;
+    --border: #e1e3f3;
+  }
+  html[data-theme="dark"] {
+    --bg: #1b1a33;
+    --text: #ecebf7;
+    --muted: #9795b8;
+    --accent: #9c8bff;
+    --accent-2: #45d9c3;
+    --border: #2d2b52;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    user-select: none;
+    -webkit-app-region: drag;
+  }
+  .widget {
+    height: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .w-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .w-actions {
+    display: flex;
+    gap: 4px;
+    -webkit-app-region: no-drag;
+  }
+  .w-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 6px;
+  }
+  .w-btn:hover { background: rgba(109, 91, 208, 0.15); color: var(--text); }
+  .w-main {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .w-day {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .w-month-year {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .w-lunar {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .w-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+  <div class="widget" id="widget-root" title="Nhấn đúp để mở Lịch Vạn Niên">
+    <div class="w-top">
+      <span id="w-weekday">...</span>
+      <div class="w-actions">
+        <button class="w-btn" id="w-open" title="Mở ứng dụng">↗</button>
+        <button class="w-btn" id="w-close" title="Đóng widget">×</button>
+      </div>
+    </div>
+    <div class="w-main">
+      <div class="w-day" id="w-day">--</div>
+      <div>
+        <div class="w-month-year" id="w-month-year">Tháng --/----</div>
+        <div class="w-lunar" id="w-lunar">Âm lịch: --/--</div>
+      </div>
+    </div>
+    <div class="w-sub" id="w-canchi">Ngày ...</div>
+  </div>
+  <script src="lunar.js"></script>
+  <script src="widget.js"></script>
+</body>
+</html>

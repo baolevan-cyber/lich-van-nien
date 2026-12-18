@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+<title>Lịch Vạn Niên</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Thanh điều hướng bên trái -->
+    <nav class="rail">
+      <div class="rail-logo">
+        <img src="../assets/icon.png" alt="logo" />
+      </div>
+      <button class="rail-btn active" data-view="daily" title="Lịch Ngày">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 2v4M16 2v4M4 10h16"/><circle cx="12" cy="15" r="2"/></svg>
+        <span>Lịch Ngày</span>
+      </button>
+      <button class="rail-btn" data-view="calendar" title="Lịch Tháng">
+        <svg viewBox="0 0 24 24"><path d="M7 2v2M17 2v2M3 8h18M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/></svg>
+        <span>Lịch Tháng</span>
+      </button>
+      <button class="rail-btn" data-view="tasks" title="Nhắc việc">
+        <svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>
+        <span>Nhắc việc</span>
+      </button>
+      <button class="rail-btn" data-view="convert" title="Đổi lịch">
+        <svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3M4 7h0M20 17h0"/></svg>
+        <span>Đổi lịch</span>
+      </button>
+      <div class="rail-spacer"></div>
+      <button class="rail-btn" id="theme-toggle" title="Đổi giao diện">
+        <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.5A7 7 0 0 1 12 3Z"/></svg>
+        <span>Giao diện</span>
+      </button>
+      <button class="rail-btn" data-view="settings" title="Cài đặt">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.3.22.63.22 1.09"/></svg>
+        <span>Cài đặt</span>
+      </button>
+    </nav>
+
+    <!-- ===== VIEW: LỊCH NGÀY (TỜ LỊCH NGHỆ THUẬT) ===== -->
+    <main class="view view-daily active" id="view-daily">
+      <div class="daily-layout">
+        <section class="daily-card" id="daily-card">
+          <div class="daily-bg" id="daily-bg"></div>
+          <div class="daily-scrim"></div>
+
+          <div class="daily-topbar">
+            <div class="daily-top-left">
+              <button class="daily-today-badge" id="daily-today-btn" title="Về ngày hôm nay">
+                <span id="daily-today-num">18</span>
+              </button>
+              <button class="daily-circle-btn blue" id="daily-open-month-btn" title="Mở Lịch Tháng">📅</button>
+            </div>
+
+            <div class="daily-month-pill">
+              <button class="pill-arrow" id="daily-prev-day" title="Ngày hôm trước">‹</button>
+              <button class="pill-label" id="daily-month-label" title="Xem Lịch Tháng">Tháng 12-2026 ▾</button>
+              <button class="pill-arrow" id="daily-next-day" title="Ngày hôm sau">›</button>
+            </div>
+
+            <div class="daily-top-right">
+              <button class="daily-circle-btn gold" id="daily-bg-btn" title="Đổi hình nền phong cảnh">🎨</button>
+              <button class="daily-circle-btn brown" id="daily-add-task-btn" title="Thêm nhắc việc cho ngày này">📝</button>
+            </div>
+          </div>
+
+          <div class="daily-hero">
+            <div class="daily-solar-num" id="daily-solar-num">19</div>
+            <div class="daily-weekday" id="daily-weekday">Thứ Bảy</div>
+            <div class="daily-holiday-pill" id="daily-holiday-pill" style="display:none;"></div>
+            <div class="daily-quote-box">
+              <div class="daily-quote-text" id="daily-quote-text"></div>
+              <div class="daily-quote-author" id="daily-quote-author"></div>
+            </div>
+          </div>
+
+          <div class="daily-bottom-strip">
+            <div class="strip-col">
+              <div class="strip-title">GIỜ</div>
+              <div class="strip-chi-hour" id="daily-chi-hour">Giờ Thìn</div>
+              <div class="strip-clock" id="daily-clock">08:40</div>
+              <div class="strip-sub" id="daily-good-hours-short">Tý, Sửu, Thìn, Tỵ...</div>
+            </div>
+            <div class="strip-col strip-col-center">
+              <div class="strip-lunar-day" id="daily-lunar-day">11</div>
+              <div class="strip-red-line"></div>
+              <div class="strip-lunar-month" id="daily-lunar-month">THÁNG 11</div>
+              <div class="strip-day-status" id="daily-day-status">
+                <span class="status-dot"></span>
+                <span id="daily-day-status-text">Ngày Hoàng Đạo</span>
+              </div>
+            </div>
+            <div class="strip-col">
+              <div class="strip-title">ÂM LỊCH</div>
+              <div class="strip-canchi-line" id="daily-cc-year">Năm Bính Ngọ</div>
+              <div class="strip-canchi-line" id="daily-cc-month">Tháng Canh Tý</div>
+              <div class="strip-canchi-line" id="daily-cc-day">Ngày Đinh Mão</div>
+              <div class="strip-sub" id="daily-tiet-khi">Tiết: Đại tuyết</div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="day-detail daily-side-panel" id="daily-side-panel">
+          <!-- được render đồng bộ bằng JS -->
+        </aside>
+      </div>
+    </main>
+
+    <!-- ===== VIEW: LỊCH THÁNG ===== -->
+    <main class="view view-calendar" id="view-calendar">
+      <header class="topbar">
+        <div class="month-nav">
+          <button id="prev-month" class="icon-btn" title="Tháng/Năm trước">‹</button>
+          <div class="month-title" id="month-title">Tháng 12 năm 2026</div>
+          <button id="next-month" class="icon-btn" title="Tháng/Năm sau">›</button>
+          <div class="segmented" role="group" aria-label="Chế độ xem lịch">
+            <button id="mode-month-btn" class="seg-btn active">Tháng</button>
+            <button id="mode-year-btn" class="seg-btn">Năm</button>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <input type="text" id="jump-date" class="jump-input" placeholder="dd/mm/yyyy — Enter" />
+          <button id="export-png-btn" class="btn-secondary" title="Xuất ảnh lịch tháng PNG">Xuất PNG</button>
+          <button id="print-cal-btn" class="btn-secondary" title="In lịch tháng">In</button>
+          <button id="today-btn" class="btn-primary">Hôm nay</button>
+        </div>
+      </header>
+
+      <div class="calendar-body" id="month-view-body">
+        <section class="calendar-wrap">
+          <div class="weekday-row">
+            <div>CN</div><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div>
+          </div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+        </section>
+
+        <aside class="day-detail" id="day-detail">
+          <!-- được render bằng JS -->
+        </aside>
+      </div>
+
+      <div class="year-view-body" id="year-view-body" style="display:none;">
+        <div class="year-grid" id="year-grid"></div>
+      </div>
+    </main>
+
+    <!-- ===== VIEW: NHẮC VIỆC ===== -->
+    <main class="view view-tasks" id="view-tasks">
+      <header class="topbar">
+        <div class="month-title">Nhắc việc &amp; Công việc</div>
+        <div class="topbar-actions">
+          <input type="text" id="task-search" class="jump-input" placeholder="Tìm nhắc việc..." />
+          <select id="task-priority-filter" class="select">
+            <option value="all">Mọi mức độ</option>
+            <option value="high">Quan trọng</option>
+            <option value="normal">Bình thường</option>
+            <option value="low">Thấp</option>
+          </select>
+          <select id="task-filter" class="select">
+            <option value="upcoming">Sắp tới &amp; quá hạn</option>
+            <option value="all">Tất cả</option>
+            <option value="done">Đã hoàn thành</option>
+          </select>
+          <button id="add-task-btn" class="btn-primary">+ Thêm nhắc việc</button>
+        </div>
+      </header>
+      <div class="tasks-body" id="tasks-list"></div>
+    </main>
+
+    <!-- ===== VIEW: ĐỔI LỊCH ===== -->
+    <main class="view view-convert" id="view-convert">
+      <header class="topbar">
+        <div class="month-title">Chuyển đổi Âm lịch ⇄ Dương lịch</div>
+      </header>
+      <div class="convert-body">
+        <div class="convert-card">
+          <h3>Dương lịch → Âm lịch</h3>
+          <div class="convert-row">
+            <input type="number" id="s2l-d" placeholder="Ngày" min="1" max="31" />
+            <input type="number" id="s2l-m" placeholder="Tháng" min="1" max="12" />
+            <input type="number" id="s2l-y" placeholder="Năm" min="1" max="2200" />
+            <button id="s2l-btn" class="btn-primary">Chuyển</button>
+          </div>
+          <div class="convert-result" id="s2l-result"></div>
+        </div>
+        <div class="convert-card">
+          <h3>Âm lịch → Dương lịch</h3>
+          <div class="convert-row">
+            <input type="number" id="l2s-d" placeholder="Ngày" min="1" max="30" />
+            <input type="number" id="l2s-m" placeholder="Tháng" min="1" max="12" />
+            <input type="number" id="l2s-y" placeholder="Năm" min="1" max="2200" />
+            <label class="chk-inline"><input type="checkbox" id="l2s-leap" /> Tháng nhuận</label>
+            <button id="l2s-btn" class="btn-primary">Chuyển</button>
+          </div>
+          <div class="convert-result" id="l2s-result"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== VIEW: CÀI ĐẶT ===== -->
+    <main class="view view-settings" id="view-settings">
+      <header class="topbar">
+        <div class="month-title">Cài đặt</div>
+      </header>
+      <div class="settings-body">
+        <div class="settings-card">
+          <h3>Giao diện &amp; Widget</h3>
+          <div class="setting-row">
+            <span>Chủ đề</span>
+            <select id="setting-theme" class="select">
+              <option value="auto">Tự động theo hệ thống</option>
+              <option value="light">Sáng</option>
+              <option value="dark">Tối</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span>Hiện Widget mini luôn nổi</span>
+            <label class="switch"><input type="checkbox" id="setting-widget" /><span class="slider"></span></label>
+          </div>
+        </div>
+        <div class="settings-card">
+          <h3>Khởi động &amp; Khay hệ thống</h3>
+          <div class="setting-row">
+            <span>Khởi động cùng Windows</span>
+            <label class="switch"><input type="checkbox" id="setting-startup" /><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <span>Thu nhỏ xuống khay khi đóng cửa sổ</span>
+            <label class="switch"><input type="checkbox" id="setting-minimize-tray" /><span class="slider"></span></label>
+          </div>
+        </div>
+        <div class="settings-card">
+          <h3>Sao lưu &amp; Phục hồi dữ liệu</h3>
+          <p class="muted" style="margin-top:0">Xuất toàn bộ nhắc việc, ghi chú và cài đặt ra file JSON để sao lưu hoặc chuyển sang máy khác.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button id="export-data-btn" class="btn-secondary">Xuất sao lưu (JSON)</button>
+            <button id="import-data-btn" class="btn-secondary">Nhập sao lưu (JSON)</button>
+          </div>
+        </div>
+        <div class="settings-card">
+          <h3>Cập nhật phần mềm</h3>
+          <div class="setting-row">
+            <span>Tự động kiểm tra bản mới khi mở ứng dụng</span>
+            <label class="switch"><input type="checkbox" id="setting-auto-update" /><span class="slider"></span></label>
+          </div>
+          <label class="field-label" style="margin-top:6px;">Kho GitHub Releases (owner/repo)</label>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+            <input type="text" id="setting-update-repo" class="text-input" placeholder="owner/repo" />
+            <button id="check-update-btn" class="btn-primary" style="white-space:nowrap;">Kiểm tra cập nhật</button>
+          </div>
+          <p class="muted" id="update-status-text" style="margin:0;">Phiên bản hiện tại: <span id="app-version-inline">1.0.0</span></p>
+        </div>
+        <div class="settings-card">
+          <h3>Thông tin</h3>
+          <p class="muted">Lịch Vạn Niên — phiên bản <span id="app-version">1.0.0</span>.</p>
+          <p class="muted">Các thông tin ngày tốt/xấu, giờ hoàng đạo, Trực (12 Kiến Trừ), Nhị Thập Bát Tú, Ngũ hành Nạp Âm (tham khảo Ngọc Hạp Thông Thư) chỉ mang tính tham khảo dân gian phổ thông, không phải căn cứ pháp lý hay khoa học tuyệt đối.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal thêm/sửa nhắc việc -->
+  <div class="modal-overlay" id="task-modal-overlay">
+    <div class="modal">
+      <h3 id="task-modal-title">Thêm nhắc việc</h3>
+      <input type="hidden" id="task-id" />
+      <label class="field-label">Tiêu đề</label>
+      <input type="text" id="task-title" class="text-input" placeholder="Ví dụ: Nộp báo cáo tháng" />
+      <label class="field-label">Ghi chú</label>
+      <textarea id="task-note" class="text-input" rows="2" placeholder="Chi tiết (tuỳ chọn)"></textarea>
+      <div class="field-row">
+        <div>
+          <label class="field-label">Ngày</label>
+          <input type="date" id="task-date" class="text-input" />
+        </div>
+        <div>
+          <label class="field-label">Giờ</label>
+          <input type="time" id="task-time" class="text-input" />
+        </div>
+      </div>
+      <label class="field-label">Lặp lại</label>
+      <select id="task-repeat" class="select full">
+        <option value="none">Không lặp lại</option>
+        <option value="daily">Hằng ngày</option>
+        <option value="weekly">Hằng tuần</option>
+        <option value="monthly">Hằng tháng (dương lịch)</option>
+        <option value="yearly">Hằng năm (dương lịch)</option>
+        <option value="yearly-lunar">Hằng năm (âm lịch — giỗ, sinh nhật âm)</option>
+      </select>
+      <label class="field-label">Mức độ ưu tiên</label>
+      <select id="task-priority" class="select full">
+        <option value="normal">Bình thường</option>
+        <option value="high">Quan trọng</option>
+        <option value="low">Thấp</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="task-delete-btn">Xoá</button>
+        <div class="modal-actions-right">
+          <button class="btn-secondary" id="task-cancel-btn">Huỷ</button>
+          <button class="btn-primary" id="task-save-btn">Lưu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal cập nhật phiên bản mới -->
+  <div class="modal-overlay" id="update-modal-overlay">
+    <div class="modal">
+      <h3 id="update-modal-title">Có phiên bản mới!</h3>
+      <p class="muted" id="update-version-info" style="margin-top:0;"></p>
+      <div class="update-notes" id="update-notes"></div>
+      <div class="update-progress-wrap" id="update-progress-wrap" style="display:none;">
+        <div class="update-progress-bar"><div class="update-progress-fill" id="update-progress-fill"></div></div>
+        <div class="muted" id="update-progress-text" style="margin-top:4px;font-size:12px;">Đang tải: 0%</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="update-open-release-btn">Xem trên GitHub</button>
+        <div class="modal-actions-right">
+          <button class="btn-secondary" id="update-later-btn">Để sau</button>
+          <button class="btn-primary" id="update-install-btn">Cập nhật ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack"></div>
+  <canvas id="fx-canvas"></canvas>
+
+  <script src="lunar.js"></script>
+  <script src="holidays.js"></script>
+  <script src="quotes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

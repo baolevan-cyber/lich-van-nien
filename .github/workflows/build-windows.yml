@@ -1,0 +1,44 @@
+name: Build Windows app
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Cài dependencies
+        run: npm ci
+
+      - name: Chạy unit test
+        run: npm test
+
+      - name: Đóng gói ứng dụng Windows (NSIS + portable)
+        run: npm run dist
+
+      - name: Tải lên artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LichVanNien-Windows
+          path: |
+            release/*.exe
+            release/*.blockmap
+
+      - name: Tạo GitHub Release khi đẩy tag v*
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.exe
+          generate_release_notes: true
