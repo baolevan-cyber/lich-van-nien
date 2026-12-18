@@ -582,13 +582,23 @@
   function openUpdateModal(info) {
     pendingUpdateInfo = info;
     document.getElementById("update-modal-title").textContent = `Có phiên bản mới v${info.latestVersion}!`;
-    document.getElementById("update-version-info").textContent = `Phiên bản hiện tại: v${info.currentVersion} → Phiên bản mới: v${info.latestVersion}`;
+    const sizeText = info.patchUrl && info.patchSize
+      ? ` · Gói cập nhật nhanh ${(info.patchSize / 1024).toFixed(1)} KB`
+      : info.downloadUrl && info.assetSize
+      ? ` · Bộ cài ${(info.assetSize / 1048576).toFixed(1)} MB`
+      : "";
+    document.getElementById("update-version-info").textContent =
+      `Phiên bản hiện tại: v${info.currentVersion} → Phiên bản mới: v${info.latestVersion}${sizeText}`;
     document.getElementById("update-notes").textContent = info.notes ? info.notes.trim() : "Cập nhật cải tiến và sửa lỗi.";
     document.getElementById("update-progress-wrap").style.display = "none";
     document.getElementById("update-progress-fill").style.width = "0%";
     const installBtn = document.getElementById("update-install-btn");
     installBtn.disabled = false;
-    installBtn.textContent = info.downloadUrl ? "Tải & Cập nhật ngay" : "Mở trang tải về";
+    installBtn.textContent = info.patchUrl
+      ? "Cập nhật nhanh ngay"
+      : info.downloadUrl
+      ? "Tải & Cập nhật ngay"
+      : "Mở trang tải về";
     document.getElementById("update-modal-overlay").classList.add("open");
   }
 

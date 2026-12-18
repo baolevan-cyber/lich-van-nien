@@ -1,6 +1,6 @@
 {
   "name": "lich-van-nien",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Lịch Vạn Niên - Ứng dụng lịch âm dương, nhắc việc cho Windows",
   "main": "main.js",
   "author": "Nguyễn Phúc Hậu",
@@ -10,13 +10,15 @@
     "start": "electron .",
     "test": "node --test scripts/lunar.test.js scripts/updater.test.js",
     "dist": "electron-builder --win",
-    "pack": "electron-builder --dir"
+    "pack": "electron-builder --dir",
+    "pack:update": "node scripts/make-update.js"
   },
   "build": {
     "appId": "com.hau.lichvannien",
     "productName": "Lich Van Nien",
     "files": [
       "main.js",
+      "app-core.js",
       "preload.js",
       "src/**/*",
       "assets/**/*",

@@ -1,16 +1,54 @@
-name: Build Windows app
+name: Build & Update Lịch Vạn Niên
 
 on:
   push:
     branches: [main, master]
     tags: ["v*"]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      build_setup:
+        description: "Đóng gói lại bộ cài Windows Setup (.exe)"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  # Job 1: Siêu nhanh (~15s) — chạy test & tạo gói cập nhật delta (.lvn) chỉ chứa file thay đổi
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Chạy unit test
+        run: npm test
+
+      - name: Tạo gói cập nhật delta (.lvn)
+        run: node scripts/make-update.js
+
+      - name: Tải lên gói .lvn artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LichVanNien-Update-Patch
+          path: release/*.lvn
+
+      - name: Phát hành gói .lvn lên GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.lvn
+          generate_release_notes: true
+
+  # Job 2: Chỉ đóng gói lại Setup .exe khi chạy thủ công hoặc commit có [build-setup]
+  build-setup:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-setup]')
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,20 +63,20 @@ jobs:
       - name: Chạy unit test
         run: npm test
 
-      - name: Đóng gói ứng dụng Windows (NSIS + portable)
+      - name: Đóng gói bộ cài Windows Setup (.exe)
         run: npx electron-builder --win --publish never
 
-      - name: Tải lên artifact
+      - name: Tải lên Setup artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LichVanNien-Windows
+          name: LichVanNien-Windows-Setup
           path: |
-            release/*.exe
+            release/*Setup*.exe
             release/*.blockmap
 
-      - name: Tạo GitHub Release khi đẩy tag v*
+      - name: Đính kèm Setup .exe lên GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: release/*.exe
+          files: release/*Setup*.exe
           generate_release_notes: true

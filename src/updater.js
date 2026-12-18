@@ -1,6 +1,8 @@
 const https = require("https");
 const http = require("http");
 const fs = require("fs");
+const path = require("path");
+const zlib = require("zlib");
 
 function normalizeVersion(v) {
   return String(v || "")
@@ -35,7 +37,8 @@ function parseGitHubRelease(release, currentVersion) {
   const hasUpdate = compareSemver(latestVersion, currentVersion) > 0;
   const assets = Array.isArray(release.assets) ? release.assets : [];
 
-  // Ưu tiên bộ cài NSIS (.exe không có chữ portable), sau đó tới bất kỳ file .exe nào
+  // Ưu tiên gói cập nhật delta nhẹ (.lvn), sau đó mới tới bộ cài Setup (.exe)
+  const lvnAsset = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".lvn")) || null;
   const exeAssets = assets.filter((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".exe"));
   const setupAsset =
     exeAssets.find((a) => !a.name.toLowerCase().includes("portable")) || exeAssets[0] || null;
@@ -48,6 +51,9 @@ function parseGitHubRelease(release, currentVersion) {
     name: release.name || release.tag_name,
     notes: release.body || "",
     releaseUrl: release.html_url || "",
+    patchUrl: lvnAsset ? lvnAsset.browser_download_url : null,
+    patchName: lvnAsset ? lvnAsset.name : null,
+    patchSize: lvnAsset ? lvnAsset.size : 0,
     downloadUrl: setupAsset ? setupAsset.browser_download_url : null,
     assetName: setupAsset ? setupAsset.name : null,
     assetSize: setupAsset ? setupAsset.size : 0,
@@ -162,9 +168,80 @@ function downloadFile(url, destPath, onProgress, maxRedirects = 6) {
   });
 }
 
+function copyDirRecursive(srcDir, destDir) {
+  if (!fs.existsSync(srcDir)) return;
+  fs.mkdirSync(destDir, { recursive: true });
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    const srcPath = path.join(srcDir, entry.name);
+    const destPath = path.join(destDir, entry.name);
+    if (entry.isDirectory()) {
+      copyDirRecursive(srcPath, destPath);
+    } else {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
+function safeResolveWithin(baseDir, relPath) {
+  const normalized = String(relPath || "").replace(/\\/g, "/").replace(/^\/+/, "");
+  const resolved = path.resolve(baseDir, normalized);
+  const baseResolved = path.resolve(baseDir);
+  if (!resolved.startsWith(baseResolved + path.sep)) {
+    throw new Error(`Đường dẫn không hợp lệ trong gói cập nhật: ${relPath}`);
+  }
+  return resolved;
+}
+
+function applyLvnPatch({ patchFilePath, currentAppRoot, patchDir }) {
+  const compressed = fs.readFileSync(patchFilePath);
+  const payload = JSON.parse(zlib.gunzipSync(compressed).toString("utf-8"));
+  if (!payload || payload.format !== "lvn-patch-v1" || !payload.version || typeof payload.files !== "object") {
+    throw new Error("Gói cập nhật .lvn không đúng định dạng.");
+  }
+
+  fs.mkdirSync(patchDir, { recursive: true });
+
+  // Nếu lần đầu vá từ bản gốc (app.asar), sao chép bộ file nền sang patchDir trước
+  if (path.resolve(currentAppRoot) !== path.resolve(patchDir)) {
+    for (const topFile of ["app-core.js", "preload.js", "package.json"]) {
+      const srcFile = path.join(currentAppRoot, topFile);
+      if (fs.existsSync(srcFile)) {
+        fs.copyFileSync(srcFile, path.join(patchDir, topFile));
+      }
+    }
+    copyDirRecursive(path.join(currentAppRoot, "src"), path.join(patchDir, "src"));
+    copyDirRecursive(path.join(currentAppRoot, "assets"), path.join(patchDir, "assets"));
+  }
+
+  const fileEntries = Object.entries(payload.files);
+  for (const [relPath, base64Content] of fileEntries) {
+    const target = safeResolveWithin(patchDir, relPath);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, Buffer.from(base64Content, "base64"));
+  }
+
+  if (Array.isArray(payload.deleted)) {
+    for (const relPath of payload.deleted) {
+      const target = safeResolveWithin(patchDir, relPath);
+      if (fs.existsSync(target)) {
+        fs.unlinkSync(target);
+      }
+    }
+  }
+
+  fs.writeFileSync(
+    path.join(patchDir, "manifest.json"),
+    JSON.stringify({ version: payload.version, updatedAt: new Date().toISOString() }, null, 2),
+    "utf-8"
+  );
+
+  return { version: payload.version, fileCount: fileEntries.length };
+}
+
 module.exports = {
   compareSemver,
   parseGitHubRelease,
   checkForUpdates,
   downloadFile,
+  applyLvnPatch,
 };
