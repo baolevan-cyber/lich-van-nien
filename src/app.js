@@ -7,8 +7,20 @@
   let state = { tasks: [], notes: {}, settings: {} };
   let viewDate = new Date(); // tháng/năm đang xem lịch
   let selectedDate = new Date(); // ngày đang chọn chi tiết
-  let currentView = "calendar";
+  let currentView = "daily";
   let calendarMode = "month"; // "month" | "year"
+
+  const DAILY_BACKGROUNDS = [
+    "../assets/backgrounds/countryside.jpg",
+    "../assets/backgrounds/lotus.jpg",
+    "../assets/backgrounds/spring.jpg",
+  ];
+
+  function getChiHour(date) {
+    const h = date.getHours();
+    const idx = Math.floor(((h + 1) % 24) / 2);
+    return LunarUtil.CHI[idx];
+  }
 
   // ---------- Helpers ----------
   function pad2(n) { return String(n).padStart(2, "0"); }
@@ -317,7 +329,7 @@
     const hours = LunarUtil.goodHours(dayCC.chiIdx);
 
     const bgIdx = (Number(state.settings.dailyBgIndex) || 0) % DAILY_BACKGROUNDS.length;
-    document.getElementById("daily-bg").style.backgroundImage = `url("${DAILY_BACKGROUNDS[bgIdx]}")`;
+    document.getElementById("daily-bg").src = DAILY_BACKGROUNDS[bgIdx];
     document.getElementById("daily-today-num").textContent = now.getDate();
     document.getElementById("daily-month-label").textContent = `Tháng ${d.getMonth() + 1}-${d.getFullYear()} ▾`;
 
@@ -902,7 +914,7 @@
       const nextIdx = ((Number(state.settings.dailyBgIndex) || 0) + 1) % DAILY_BACKGROUNDS.length;
       state.settings.dailyBgIndex = nextIdx;
       window.api.saveSettings({ dailyBgIndex: nextIdx });
-      document.getElementById("daily-bg").style.backgroundImage = `url("${DAILY_BACKGROUNDS[nextIdx]}")`;
+      document.getElementById("daily-bg").src = DAILY_BACKGROUNDS[nextIdx];
     });
 
     bindConvertView();
