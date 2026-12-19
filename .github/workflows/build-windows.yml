@@ -36,6 +36,7 @@ jobs:
       - name: Tải lên gói .lvn artifact
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: LichVanNien-Update-Patch
           path: release/*.lvn
 
@@ -69,6 +70,7 @@ jobs:
       - name: Tải lên Setup artifact
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: LichVanNien-Windows-Setup
           path: |
             release/*Setup*.exe
